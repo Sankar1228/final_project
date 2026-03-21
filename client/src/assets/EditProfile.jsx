@@ -1,6 +1,5 @@
 import { useState } from "react";
 import axios from "axios";
-import Layout from "./Layout";
 
 const EditProfile = () => {
   const [profile, setProfile] = useState(JSON.parse(localStorage.getItem("user")) || {});
@@ -21,7 +20,6 @@ const EditProfile = () => {
   };
 
   return (
-    <Layout>
     <div className="container mt-5">
       <div className="card p-4 shadow mx-auto" style={{ maxWidth: "500px" }}>
         <h3 className="text-center mb-3">Edit Profile</h3>
@@ -30,12 +28,12 @@ const EditProfile = () => {
           <input className="form-control mb-2" name="name" value={profile.name || ""} onChange={handleChange} />
           <input className="form-control mb-2" name="username" value={profile.username || ""} onChange={handleChange} />
           <input className="form-control mb-2" name="email" value={profile.email || ""} onChange={handleChange} />
-          <textarea className="form-control mb-3" name="bio" value={profile.bio || ""} onChange={handleChange}></textarea>
+          <textarea className="form-control mb-2" name="bio" value={profile.bio || ""} onChange={handleChange}></textarea>
           <button className="btn btn-success w-100">Save</button>
+          <button className="btn btn-primary mt-3">Cancel</button>
         </form>
       </div>
     </div>
-    </Layout>
   );
 };
 

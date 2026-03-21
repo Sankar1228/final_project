@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 
-const adminMiddleware = (req, res, next) => {
+const adminAuth = (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
@@ -12,14 +12,17 @@ const adminMiddleware = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    // Check admin
     if (!decoded.isAdmin) {
       return res.status(403).json({ msg: "Admin access only" });
     }
 
+    req.userId = decoded.id;
     next();
+
   } catch (err) {
     return res.status(401).json({ msg: "Invalid token" });
   }
 };
 
-export default adminMiddleware;
+export default adminAuth;

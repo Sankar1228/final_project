@@ -39,6 +39,7 @@ router.post(
       }
 
       res.json({ status: "ok" });
+
     } catch (err) {
       res.status(500).json({ msg: err.message });
     }

@@ -29,37 +29,40 @@ const AdminDashboard = () => {
 
   /* ================= AUTH + FETCH ================= */
   useEffect(() => {
-    const token = localStorage.getItem("adminToken");
-    if (!token) {
-      navigate("/admin/login");
-      return;
-    }
+  const token =
+    localStorage.getItem("adminToken") ||
+    localStorage.getItem("token");
 
-    // DASHBOARD STATS
-    axios
-      .get("http://localhost:5000/api/admin/dashboard", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      .then((res) => setStats(res.data))
-      .catch(() => console.error("Stats load failed"));
+  if (!token) {
+    navigate("/admin/login");
+    return;
+  }
 
-    // COURSES
-    axios
-      .get("http://localhost:5000/api/admin/courses", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      .then((res) => setCourses(res.data))
-      .catch(() => console.error("Courses load failed"));
+  // DASHBOARD
+  axios
+    .get("http://localhost:5000/api/admin/dashboard", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    .then((res) => setStats(res.data))
+    .catch((err) => console.log("Dashboard error:", err));
 
-    // USERS
-    axios
-      .get("http://localhost:5000/api/admin/users", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      .then((res) => setUsers(res.data))
-      .catch(() => console.error("Users load failed"));
-  }, [navigate]);
+  // COURSES
+  axios
+    .get("http://localhost:5000/api/admin/courses", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    .then((res) => setCourses(res.data))
+    .catch((err) => console.log("Courses error:", err));
 
+  // USERS
+  axios
+    .get("http://localhost:5000/api/admin/users", {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    .then((res) => setUsers(res.data))
+    .catch((err) => console.log("Users error:", err));
+
+}, [navigate]);
   /* ================= UTILS ================= */
   useEffect(() => {
     const handleEsc = (event) => {
@@ -70,9 +73,10 @@ const AdminDashboard = () => {
   }, []);
 
   const logout = () => {
-    localStorage.removeItem("adminToken");
-    navigate("/admin/login");
-  };
+  localStorage.removeItem("adminToken");
+  localStorage.removeItem("token"); // ADD THIS
+  navigate("/admin/login");
+};
 
   /* ================= COURSE CRUD ================= */
   const handleChange = (e) => {
@@ -103,7 +107,7 @@ const AdminDashboard = () => {
   };
 
   const saveCourse = async () => {
-    const token = localStorage.getItem("adminToken");
+    const token = localStorage.getItem("token") || localStorage.getItem("adminToken");
     const { name, description, price, content, level } = courseData;
 
     if (!name || !description || !price || !content || !level) {
@@ -152,7 +156,7 @@ const AdminDashboard = () => {
 
   const deleteCourse = async (index) => {
     if (!window.confirm("Delete this course?")) return;
-    const token = localStorage.getItem("adminToken");
+    const token = localStorage.getItem("token") || localStorage.getItem("adminToken");
     const courseId = courses[index]._id;
 
     try {

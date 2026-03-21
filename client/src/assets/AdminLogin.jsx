@@ -1,64 +1,46 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import Layout from "./Layout";
+import { useNavigate } from "react-router-dom";
 
-const AdminLogin = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const navigate = useNavigate();
+function AdminLogin(){
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+const [email,setEmail] = useState("");
+const [password,setPassword] = useState("");
 
-    try {
-      const res = await axios.post("http://localhost:5000/api/admin/login", {
-        email,
-        password,
-      });
+const navigate = useNavigate();
 
-      localStorage.setItem("adminToken", res.data.token);
-      navigate("/admin/dashboard");
-    } catch {
-      alert("Invalid admin credentials");
-    }
-  };
+const handleLogin = async (e) =>{
+e.preventDefault();
 
-  return (
-    <Layout>
-    <div className="container d-flex justify-content-center align-items-center vh-100">
-      <div className="card shadow p-4" style={{ width: "400px" }}>
-        <h3 className="text-center mb-4">Admin Login</h3>
+try{
 
-        <form onSubmit={handleLogin}>
-          <div className="mb-3">
-            <label className="form-label">Email</label>
-            <input
-              type="email"
-              className="form-control"
-              placeholder="admin@gmail.com"
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
+const res = await axios.post(
+"http://localhost:5000/api/admin/login",
+{email,password}
+);
 
-          <div className="mb-3">
-            <label className="form-label">Password</label>
-            <input
-              type="password"
-              className="form-control"
-              placeholder="********"
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
+localStorage.setItem("adminToken", res.data.token);
 
-          <button className="btn btn-dark w-100">Login</button>
-        </form>
-      </div>
-    </div>
-    </Layout>
-  );
+navigate("/admin/dashboard");
+
+}catch{
+alert("Invalid login");
+}
+
 };
+
+return(
+<div className="container mt-5">
+<h3>Admin Login</h3>
+
+<form onSubmit={handleLogin}>
+<input className="form-control mb-2" placeholder="Email" onChange={(e)=>setEmail(e.target.value)} />
+<input className="form-control mb-2" type="password" placeholder="Password" onChange={(e)=>setPassword(e.target.value)} />
+<button className="btn btn-dark">Login</button>
+</form>
+
+</div>
+);
+}
 
 export default AdminLogin;

@@ -1,6 +1,6 @@
+import axios from "axios";
 import { useContext } from "react";
 import { CartContext } from "./CartContext.jsx";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 const Cart = () => {
@@ -9,52 +9,64 @@ const Cart = () => {
 
   const total = cart.reduce((sum, c) => sum + c.price, 0);
 
-  const handlePayment = async () => {
-    try {
-      const token = localStorage.getItem("token");
+const handlePayment = async () => {
 
-      const order = await axios.post(
-        "http://localhost:5000/api/payment/create-order",
-        { amount: total },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+  try {
 
-      const options = {
-        key: "rzp_test_xxxxx", // replace with your Razorpay key
-        amount: order.data.amount,
-        currency: "INR",
-        order_id: order.data.id,
+    const token = localStorage.getItem("token");
 
-        handler: async function (response) {
+    const course = cart[0];
 
-          for (let course of cart) {
-            await axios.post(
-              "http://localhost:5000/api/payment/verify",
-              {
-                ...response,
-                courseId: course._id,
-                amount: course.price,
-              },
-              { headers: { Authorization: `Bearer ${token}` } }
-            );
+    const order = await axios.post(
+      "http://localhost:5000/api/payment/create-order",
+      {
+        courseId: course._id,
+        amount: course.price
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const options = {
+
+      key: "rzp_test_yourkey",
+
+      amount: order.data.amount,
+      currency: "INR",
+      order_id: order.data.id,
+
+      handler: async function (response) {
+
+        await axios.post(
+          "http://localhost:5000/api/payment/verify",
+          response,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
           }
+        );
 
-          alert("Payment Successful 🎉");
+        alert("Payment Successful 🎉");
 
-          navigate("/mycourses");
-        },
-      };
+      }
 
-      const razor = new window.Razorpay(options);
-      razor.open();
+    };
 
-    } catch (error) {
-      console.error(error);
-      alert("Payment Failed");
-    }
-  };
+    const razorpay = new window.Razorpay(options);
+    razorpay.open();
 
-  return (
+  } catch (error) {
+
+    console.log(error);
+    alert("Payment failed");
+
+  }
+
+};  return (
     <div className="container mt-4">
       <h2>My Cart</h2>
 

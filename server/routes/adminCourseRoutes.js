@@ -1,67 +1,36 @@
 import express from "express";
 import Course from "../models/Course.js";
-import multer from "multer";
-import adminMiddleware from "../middleware/adminMiddleware.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import adminAuth from "../middleware/adminAuth.js";
 
 const router = express.Router();
 
-/* IMAGE UPLOAD */
-const storage = multer.diskStorage({
-  destination: "uploads/",
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + "-" + file.originalname);
-  },
-});
-const upload = multer({ storage });
-
-/* CREATE COURSE (ADMIN ONLY) */
-router.post(
-  "/courses",
-  adminMiddleware,
-  upload.single("image"),
-  async (req, res) => {
-    const course = await Course.create({
-      name: req.body.name,
-      description: req.body.description,
-      price: req.body.price,
-      content: req.body.content,
-      level: req.body.level,
-      image: req.file ? req.file.filename : null,
-    });
-
-    res.status(201).json(course);
-  }
-);
-
 /* GET COURSES */
-router.get("/courses", adminMiddleware, async (req, res) => {
+router.get("/", adminAuth, async (req, res) => {
   const courses = await Course.find();
   res.json(courses);
 });
 
-/* UPDATE COURSE */
-router.put(
-  "/courses/:id",
-  adminMiddleware,
-  upload.single("image"),
-  async (req, res) => {
-    const updated = await Course.findByIdAndUpdate(
-      req.params.id,
-      {
-        ...req.body,
-        image: req.file ? req.file.filename : req.body.image,
-      },
-      { new: true }
-    );
+/* ADD COURSE */
+router.post("/", adminAuth, async (req, res) => {
+  const course = await Course.create(req.body);
+  res.json(course);
+});
 
-    res.json(updated);
-  }
-);
+/* UPDATE */
+router.put("/:id", adminAuth, async (req, res) => {
+  const updated = await Course.findByIdAndUpdate(
+    req.params.id,
+    req.body,
+    { new: true }
+  );
+  res.json(updated);
+});
 
-/* DELETE COURSE */
-router.delete("/courses/:id", adminMiddleware, async (req, res) => {
+/* DELETE */
+router.delete("/:id", adminAuth, async (req, res) => {
   await Course.findByIdAndDelete(req.params.id);
-  res.json({ message: "Course deleted" });
+  res.json({ msg: "Deleted" });
 });
 
 export default router;

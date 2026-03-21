@@ -1,0 +1,59 @@
+/* Navbar base */
+.custom-navbar {
+  position: fixed;
+  width: 100%;
+  top: 0;
+  z-index: 1000;
+  transition: 0.4s;
+  padding: 10px 0;
+}
+
+/* Scroll effect */
+.custom-navbar.scrolled {
+  backdrop-filter: blur(12px);
+  background: rgba(0, 0, 0, 0.7);
+}
+
+/* Logo */
+.logo {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: #00e5ff !important;
+}
+
+/* Links */
+.nav-link {
+  color: white !important;
+  margin: 0 8px;
+  transition: 0.3s;
+}
+
+.nav-link:hover {
+  color: #00e5ff !important;
+}
+
+/* Cart badge */
+.cart-badge {
+  background: red;
+  border-radius: 50%;
+  padding: 3px 7px;
+  font-size: 12px;
+  position: absolute;
+  top: -5px;
+  right: -10px;
+}
+
+/* Premium button */
+.premium-btn {
+  padding: 6px 18px;
+  border-radius: 20px;
+  background: linear-gradient(45deg, #00e5ff, #7c4dff);
+  color: white !important;
+  border: none;
+  transition: 0.3s;
+}
+
+.premium-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 10px #00e5ff;
+}

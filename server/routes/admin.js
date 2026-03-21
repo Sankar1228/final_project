@@ -1,9 +1,7 @@
 import express from "express";
 import jwt from "jsonwebtoken";
-import Enrollment from "../models/Enrollment.js";
-import Course from "../models/Course.js";
-import User from "../models/User.js";
-import adminMiddleware from "../middleware/adminMiddleware.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import adminAuth from "../middleware/adminAuth.js";
 
 const router = express.Router();
 
@@ -11,51 +9,27 @@ const router = express.Router();
 router.post("/login", (req, res) => {
   const { email, password } = req.body;
 
-  if (email === "admin@gmail.com" && password === "admin123") {
-    const token = jwt.sign(
-      { isAdmin: true },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" }
-    );
-    return res.json({ token });
+  if (email !== "admin@gmail.com" || password !== "admin123") {
+    return res.status(400).json({ msg: "Invalid admin credentials" });
   }
 
-  res.status(401).json({ msg: "Invalid admin" });
+  const token = jwt.sign(
+    { id: "admin123", role: "admin" },
+    process.env.JWT_SECRET,
+    { expiresIn: "1d" }
+  );
+
+  res.json({ token });
 });
 
-// ADMIN DASHBOARD STATS
-router.get("/dashboard", adminMiddleware, async (req, res) => {
-  try {
-    // total revenue
-    const revenueData = await Enrollment.aggregate([
-      { $match: { status: "paid" } },
-      { $group: { _id: null, total: { $sum: "$amount" } } },
-    ]);
-
-    const totalRevenue = revenueData[0]?.total || 0;
-
-    const totalOrders = await Enrollment.countDocuments({
-      status: "paid",
-    });
-
-    const totalUsers = await User.countDocuments();
-    const totalCourses = await Course.countDocuments();
-
-    res.json({
-      totalRevenue,
-      totalOrders,
-      totalUsers,
-      totalCourses,
-    });
-  } catch (err) {
-    res.status(500).json({ msg: err.message });
-  }
-});
-
-/* GET USERS (ADMIN ONLY) */
-router.get("/users", adminMiddleware, async (req, res) => {
-  const users = await User.find();
-  res.json(users);
+/* ADMIN DASHBOARD */
+router.get("/dashboard", adminAuth, async (req, res) => {
+  res.json({
+    totalRevenue: 1000,
+    totalOrders: 10,
+    totalUsers: 5,
+    totalCourses: 3
+  });
 });
 
 export default router;
